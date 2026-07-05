@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Bus Tracking & Route Management System</title>
+    <meta
+      name="description"
+      content="A modern smart bus tracking and route management system with live map tracking, ETA, occupancy, and timetable features."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="Bus.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  </head>
+  <body>
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loader"></div>
+      <p>Initializing transit intelligence...</p>
+    </div>
+
+    <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">
+      <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <header class="topbar">
+      <nav class="navbar container">
+        <a href="#home" class="brand">
+          <i class="fas fa-bus"></i>
+          <span>TransitFlow</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="nav-links" id="navLinks">
+          <a href="#home">Home</a>
+          <a href="#tracking">Tracking</a>
+          <a href="#routes">Routes</a>
+          <a href="#timetable">Timetable</a>
+          <a href="#alerts">Alerts</a>
+          <div class="theme-selector" id="themeSelector" aria-label="Select theme">
+            <button class="theme-chip active" data-theme="modern-blue" aria-label="Modern Blue Theme"></button>
+            <button class="theme-chip" data-theme="green-transit" aria-label="Green Transit Theme"></button>
+            <button class="theme-chip" data-theme="sunset-orange" aria-label="Sunset Orange Theme"></button>
+            <button class="theme-chip" data-theme="royal-purple" aria-label="Royal Purple Theme"></button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main id="home">
+      <section class="hero container">
+        <div class="hero-content">
+          <div class="eyebrow">Tamil Nadu, India</div>
+          <h1>Smart Bus Tracking &amp; Route Management System</h1>
+          <p>
+            Deliver real-time transit visibility, optimized routing, and a seamless commuter experience for Chennai, Coimbatore, Madurai, and other Tamil Nadu city networks.
+          </p>
+          <div class="hero-actions">
+            <a href="#tracking" class="btn btn-primary">Track Bus</a>
+            <a href="#routes" class="btn btn-secondary">Find Route</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat-card glass-card">
+              <strong data-count="48">0</strong>
+              <span>Total Buses</span>
+            </div>
+            <div class="hero-stat-card glass-card">
+              <strong data-count="24">0</strong>
+              <span>Active Routes</span>
+            </div>
+            <div class="hero-stat-card glass-card">
+              <strong data-count="12840">0</strong>
+              <span>Passengers Today</span>
+            </div>
+            <div class="hero-stat-card glass-card">
+              <strong data-count="96">0</strong>
+              <span>On-Time Performance</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual glass-card">
+          <div class="visual-ring"></div>
+          <div class="visual-badge">
+            <i class="fas fa-satellite-dish"></i>
+            <span>Live operations</span>
+          </div>
+          <div class="visual-panel">
+            <h3>Transit pulse</h3>
+            <p>Every route is monitored in real time with instant alerts and predictive ETA.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="container section" id="tracking">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Live operations</p>
+            <h2>Real-time bus tracking</h2>
+          </div>
+          <a href="#routes" class="text-link">Plan journey</a>
+        </div>
+        <div class="tracking-grid">
+          <div class="map-card glass-card">
+            <div id="map"></div>
+          </div>
+          <aside class="tracking-panel glass-card">
+            <h3>Bus snapshot</h3>
+            <div class="detail-card" id="busDetail">
+              <div class="detail-header">
+                <span class="pill">Live</span>
+                <span class="status-dot"></span>
+              </div>
+              <h4>Bus 201</h4>
+              <p><strong>Location:</strong> <span id="detailLocation">Chennai Central</span></p>
+              <p><strong>Speed:</strong> <span id="detailSpeed">24 km/h</span></p>
+              <p><strong>Occupancy:</strong> <span id="detailOccupancy">Low</span></p>
+              <p><strong>Next Stop:</strong> <span id="detailNextStop">Tambaram</span></p>
+              <p><strong>ETA:</strong> <span id="detailEta">6 min</span></p>
+            </div>
+            <div class="legend">
+              <div><span class="legend-swatch low"></span>Low occupancy</div>
+              <div><span class="legend-swatch medium"></span>Medium occupancy</div>
+              <div><span class="legend-swatch high"></span>High occupancy</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="container section" id="routes">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Route planning</p>
+            <h2>Find the best connection</h2>
+          </div>
+        </div>
+        <div class="route-grid">
+          <div class="glass-card route-form-card">
+            <form id="routeForm" class="route-form">
+              <label>
+                Source
+                <input type="text" id="sourceInput" placeholder="From" required />
+              </label>
+              <label>
+                Destination
+                <input type="text" id="destinationInput" placeholder="To" required />
+              </label>
+              <button type="submit" class="btn btn-primary">Search routes</button>
+            </form>
+            <div class="recent-searches">
+              <h4>Recent searches</h4>
+              <ul id="recentSearches"></ul>
+            </div>
+          </div>
+          <div class="glass-card route-results-card">
+            <div id="routeResults" class="route-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container section" id="timetable">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Transit schedule</p>
+            <h2>Bus timetable</h2>
+          </div>
+        </div>
+        <div class="timetable-controls">
+          <input type="text" id="scheduleSearch" placeholder="Search route number" />
+          <div class="filter-group" id="timeFilters">
+            <button class="filter-btn active" data-filter="All">All</button>
+            <button class="filter-btn" data-filter="Morning">Morning</button>
+            <button class="filter-btn" data-filter="Afternoon">Afternoon</button>
+            <button class="filter-btn" data-filter="Evening">Evening</button>
+          </div>
+        </div>
+        <div id="scheduleList" class="schedule-list"></div>
+      </section>
+
+      <section class="container section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Smart insights</p>
+            <h2>ETA and occupancy</h2>
+          </div>
+        </div>
+        <div class="insight-grid">
+          <div class="glass-card eta-card">
+            <h3>Estimated arrival</h3>
+            <label>
+              Select bus
+              <select id="etaBus"></select>
+            </label>
+            <label>
+              Select stop
+              <select id="etaStop"></select>
+            </label>
+            <div class="eta-display" id="etaDisplay">Calculating arrival...</div>
+          </div>
+          <div class="glass-card occupancy-card">
+            <h3>Occupancy monitor</h3>
+            <div id="occupancyList" class="occupancy-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container section" id="alerts">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">System alerts</p>
+            <h2>Service notifications</h2>
+          </div>
+        </div>
+        <div id="notificationList" class="notification-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-content">
+        <div>
+          <h3>TransitFlow</h3>
+          <p>Reliable public transit management with clear communication and intelligent automation.</p>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <p><i class="fas fa-phone"></i> +1 555 437 2234</p>
+          <p><i class="fas fa-envelope"></i> support@transitflow.com</p>
+        </div>
+        <div>
+          <h4>Follow</h4>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="Bus.js"></script>
+  </body>
+</html>
